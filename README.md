@@ -53,23 +53,65 @@ Este repositorio resuelve el reto de desplegar una aplicación Python FastAPI en
      curl -i -X POST http://localhost:30080/validate-email -H 'Content-Type: application/json' -d '{"email": "test@example.com"}'
      ```
 
-## Evidencia
+## Acceso alternativo vía port-forward
 
-Las respuestas esperadas para cada endpoint son:
+Si prefieres acceder al servicio usando port-forward en vez de NodePort:
+
+```bash
+k3s kubectl -n reto3 port-forward svc/fastapi-service 8081:80
+```
+Luego puedes probar los endpoints en `http://localhost:8081`:
 
 - Health:
-  ```json
+  ```bash
+  curl -i http://localhost:8081/health
+  ```
+- Validación de edad:
+  ```bash
+  curl -i http://localhost:8081/validate-age?age=25
+  ```
+- Validación de email:
+  ```bash
+  curl -i -X POST http://localhost:8081/validate-email -H 'Content-Type: application/json' -d '{"email": "test@example.com"}'
+  ```
+
+Las respuestas serán las mismas que por NodePort.
+
+## Evidencia
+
+Las respuestas esperadas para cada endpoint usando port-forward en el puerto 8081:
+
+- Health:
+  ```bash
+  curl -i http://localhost:8081/health
+  ```
+  Respuesta:
+  ```
+  HTTP/1.1 200 OK
+  ...
   {"status":"ok"}
   ```
 - Validación de edad:
-  ```json
+  ```bash
+  curl -i http://localhost:8081/validate-age?age=25
+  ```
+  Respuesta:
+  ```
+  HTTP/1.1 200 OK
+  ...
   {"valid":true,"message":"Mayor de edad"}
   ```
 - Validación de email:
-  ```json
+  ```bash
+  curl -i -X POST http://localhost:8081/validate-email -H 'Content-Type: application/json' -d '{"email": "test@example.com"}'
+  ```
+  Respuesta:
+  ```
+  HTTP/1.1 200 OK
+  ...
   {"valid":true,"message":"Email válido"}
   ```
 
 ---
 
-Este repositorio se creo con el fin de cumplir con el reto 3 - Litethinking: despliegue local con K8s.
+Este repositorio se creo con el fin de cumplir con el reto 3 - Litethinking: despliegue local con k3s
